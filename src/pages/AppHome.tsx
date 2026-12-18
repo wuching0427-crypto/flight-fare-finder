@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { BellRing, CheckCircle2, LogOut, Plane, Trash2 } from "lucide-react";
+import { BellRing, CheckCircle2, LogOut, Mail, Plane, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,13 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/lib/supabase";
 import { ROUTES, findRoute, formatTwd, type FlightRoute } from "@/lib/routes";
-import { listSubscriptions, subscribe, unsubscribe, type Subscription } from "@/lib/subscriptions";
+import {
+  listSubscriptions,
+  simulateNotification,
+  subscribe,
+  unsubscribe,
+  type Subscription,
+} from "@/lib/subscriptions";
 
 export default function AppHome() {
   const { user } = useAuth();
@@ -19,6 +25,7 @@ export default function AppHome() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [sendingId, setSendingId] = useState<number | null>(null);
 
   async function refresh() {
     try {
@@ -61,6 +68,22 @@ export default function AppHome() {
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  async function handleSimulate(s: Subscription) {
+    setNotice(null);
+    setError(null);
+    setSendingId(s.id);
+    try {
+      const r = await simulateNotification(s.route_id);
+      setNotice(
+        `已寄出模擬降價通知到 ${r.to}：${s.origin} → ${s.destination} 現在 ${formatTwd(r.simulated_price)}（目標價 ${formatTwd(r.target_price)}）。請到信箱查看（也看看垃圾郵件）。`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSendingId(null);
     }
   }
 
@@ -139,15 +162,26 @@ export default function AppHome() {
                           </p>
                         </div>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => void handleUnsubscribe(s.id)}
-                        aria-label={`取消訂閱 ${s.origin} 到 ${s.destination}`}
-                      >
-                        <Trash2 className="size-4" />
-                        取消
-                      </Button>
+                      <div className="flex shrink-0 gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={sendingId !== null}
+                          onClick={() => void handleSimulate(s)}
+                        >
+                          <Mail className="size-4" />
+                          {sendingId === s.id ? "寄送中…" : "模擬降價通知"}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => void handleUnsubscribe(s.id)}
+                          aria-label={`取消訂閱 ${s.origin} 到 ${s.destination}`}
+                        >
+                          <Trash2 className="size-4" />
+                          取消
+                        </Button>
+                      </div>
                     </li>
                   );
                 })}
