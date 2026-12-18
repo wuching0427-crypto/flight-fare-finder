@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FlightPath } from "@/components/FlightPath";
+import { ProCard } from "@/components/ProCard";
+import type { Membership } from "@/lib/membership";
 import { ROUTES, findRoute, formatTwd, type FlightRoute } from "@/lib/routes";
 import type { Subscription } from "@/lib/subscriptions";
 
@@ -27,6 +29,9 @@ export type DashboardProps = {
   onSubscribe: (route: FlightRoute, price: number) => Promise<void>;
   onUnsubscribe: (id: number) => Promise<void>;
   onSimulate: (sub: Subscription) => Promise<void>;
+  membership: Membership | null;
+  upgrading: boolean;
+  onUpgrade: () => void;
 };
 
 /** The signed-in page: pick routes, set target prices, manage subscriptions. Pure UI. */
@@ -40,6 +45,9 @@ export function Dashboard({
   onSubscribe,
   onUnsubscribe,
   onSimulate,
+  membership,
+  upgrading,
+  onUpgrade,
 }: DashboardProps) {
   const subscribed = new Map(subs.map((s) => [s.route_id, s]));
   const lowestTarget = subs.length ? Math.min(...subs.map((s) => s.target_price)) : null;
@@ -92,6 +100,8 @@ export function Dashboard({
           <span>{error}</span>
         </p>
       )}
+
+      <ProCard membership={membership} upgrading={upgrading} onUpgrade={onUpgrade} />
 
       {/* Routes */}
       <section className="relative mt-12">

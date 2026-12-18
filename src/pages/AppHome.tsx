@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { Dashboard } from "@/components/Dashboard";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/lib/supabase";
 import { formatTwd, type FlightRoute } from "@/lib/routes";
+import { getMembership, startProCheckout, type Membership } from "@/lib/membership";
 import {
   listSubscriptions,
   simulateNotification,
@@ -29,6 +30,9 @@ export default function AppHome() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [sendingId, setSendingId] = useState<number | null>(null);
+  const [membership, setMembership] = useState<Membership | null>(null);
+  const [upgrading, setUpgrading] = useState(false);
+  const [params, setParams] = useSearchParams();
 
   async function refresh() {
     try {
@@ -41,9 +45,50 @@ export default function AppHome() {
     }
   }
 
+  async function refreshMembership() {
+    try {
+      setMembership(await getMembership());
+    } catch (err) {
+      setError(message(err));
+    }
+  }
+
   useEffect(() => {
     void refresh();
+    void refreshMembership();
   }, []);
+
+  // Back from ECPay: /app?payment=success|failed|invalid
+  useEffect(() => {
+    const payment = params.get("payment");
+    if (!payment) return;
+    if (payment === "success") {
+      setNotice("付款成功！你已升級為 Pro 會員，綠界之後會每月自動扣款 NT$ 99。");
+    } else if (payment === "failed") {
+      setError("付款沒有完成，你可以再試一次。");
+    } else {
+      setError("付款結果驗證失敗，請稍後重新整理頁面確認狀態。");
+    }
+    setParams({}, { replace: true });
+    // The server-to-server notification may land a moment later — re-check a few times.
+    const timers = [1500, 4000, 8000].map((ms) =>
+      window.setTimeout(() => void refreshMembership(), ms),
+    );
+    return () => timers.forEach((t) => window.clearTimeout(t));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function handleUpgrade() {
+    setNotice(null);
+    setError(null);
+    setUpgrading(true);
+    try {
+      await startProCheckout(); // navigates away to ECPay
+    } catch (err) {
+      setError(message(err));
+      setUpgrading(false);
+    }
+  }
 
   async function signOut() {
     await supabase.auth.signOut();
@@ -108,6 +153,9 @@ export default function AppHome() {
         onSubscribe={handleSubscribe}
         onUnsubscribe={handleUnsubscribe}
         onSimulate={handleSimulate}
+        membership={membership}
+        upgrading={upgrading}
+        onUpgrade={() => void handleUpgrade()}
       />
     </div>
   );

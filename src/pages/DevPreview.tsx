@@ -35,6 +35,9 @@ export default function DevPreview() {
         onSubscribe={noop}
         onUnsubscribe={noop}
         onSimulate={noop}
+        membership={null}
+        upgrading={false}
+        onUpgrade={() => {}}
       />
     </div>
   );
