@@ -145,5 +145,8 @@ function translateError(message: string): string {
   if (m.includes("email not confirmed")) return "這個帳號還沒完成 Email 確認。";
   if (m.includes("password should be at least")) return "密碼至少要 6 個字元。";
   if (m.includes("rate limit")) return "嘗試太多次了，請稍後再試。";
+  if (m.includes("is invalid")) return "這個 Email 無法使用，請換一個真實可收信的信箱。";
+  if (m.includes("failed to fetch") || m.includes("networkerror") || m.includes("load failed"))
+    return "連不到登入伺服器（supabase.co）。可能被擋廣告／隱私外掛擋住，請關掉外掛或改用無痕視窗再試。";
   return message;
 }
