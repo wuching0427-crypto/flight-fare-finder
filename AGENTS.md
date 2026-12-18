@@ -32,5 +32,6 @@ use the editor.
 ## Architecture (Flight Price Notifier course)
 - Plain **Vite + React SPA** with React Router (`/`, `/signin`, `/signup`, `/app`). `vite build` → `dist/`; `vercel.json` rewrites every path to `index.html` so deep links like `/app` don't 404. Why: the TanStack Start/SSR template builds green on Vercel but 404s on routes.
 - **Supabase is AUTH ONLY** (project `ausdorumngxnyzhjodgw`): only `auth.users`, no custom tables/RPCs/`supabase.from()`. App data lives in DynamoDB on AWS from M1. Why: one source of truth; course rule.
+- **Temporary exception:** route subscriptions live in Supabase table `public.subscriptions` (RLS: each user sees only their own rows; schema in `docs/subscriptions.sql`) because the AWS account is not active yet. Move them to DynamoDB when M1 is built. Routes are defined in `src/lib/routes.ts` (TPE→TYO, TPE→SEL, TPE→LON).
 - The Supabase client reads `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` (in `.env`, and in Vercel env vars). Only the publishable key may ship to the browser, never the service-role key.
 - Component files are PascalCase (`AuthForm.tsx`); course skills live in `.claude/skills/`.
