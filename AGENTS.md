@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Flight data
+- Flight results come from the pure functions in `src/lib/flights.ts` (deterministic mock data); swap `searchFlights` for a real data source later, keeping the `Flight` shape. Why: UI stays unchanged when a backend is connected.
+- Search inputs and sort order live in the `/` route's URL search params, not component state. Why: results are shareable and survive reloads.
