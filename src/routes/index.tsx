@@ -1,6 +1,6 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { format } from "date-fns";
+import { addDays, format, startOfToday } from "date-fns";
 import { zhTW } from "date-fns/locale";
 import { Plane, PlaneTakeoff } from "lucide-react";
 
@@ -15,6 +15,8 @@ import {
 } from "@/lib/flights";
 import { FlightCard } from "@/components/FlightCard";
 import { SearchForm, parseDateParam, type SearchValues } from "@/components/SearchForm";
+import { PopularRoutes } from "@/components/PopularRoutes";
+import { fetchPopularRoutes, logSearch, type PopularRoute } from "@/lib/search-history";
 
 type FlightSearch = { from?: string; to?: string; date?: string; pax?: number; sort?: SortKey };
 
@@ -68,7 +70,17 @@ function Index() {
   const sorted = useMemo(() => sortFlights(flights, sort), [flights, sort]);
   const lowest = flights.reduce((min, f) => Math.min(min, f.price), Number.POSITIVE_INFINITY);
 
+  const [popular, setPopular] = useState<PopularRoute[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void fetchPopularRoutes().then((r) => alive && setPopular(r));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   function handleSearch(values: SearchValues) {
+    void logSearch(values).then(() => fetchPopularRoutes().then(setPopular));
     void navigate({
       to: ".",
       search: (prev) => ({ ...prev, ...values }),
@@ -113,6 +125,7 @@ function Index() {
       <main className="relative z-10 mx-auto max-w-5xl px-4 pb-20 sm:px-6">
         <div className="-mt-24 sm:-mt-24">
           <SearchForm
+            key={`${search.from}-${search.to}-${search.date}-${pax}`}
             initial={{
               ...(search.from ? { from: search.from } : {}),
               ...(search.to ? { to: search.to } : {}),
@@ -122,6 +135,18 @@ function Index() {
             onSearch={handleSearch}
           />
         </div>
+
+        <PopularRoutes
+          routes={popular}
+          onPick={(r) =>
+            handleSearch({
+              from: r.from,
+              to: r.to,
+              date: search.date ?? format(addDays(startOfToday(), 7), "yyyy-MM-dd"),
+              pax,
+            })
+          }
+        />
 
         <section id="results" className="scroll-mt-6 pt-10" aria-live="polite">
           {hasSearch && from && to && date ? (

@@ -32,3 +32,7 @@ use the editor.
 ## Flight data
 - Flight results come from the pure functions in `src/lib/flights.ts` (deterministic mock data); swap `searchFlights` for a real data source later, keeping the `Flight` shape. Why: UI stays unchanged when a backend is connected.
 - Search inputs and sort order live in the `/` route's URL search params, not component state. Why: results are shareable and survive reloads.
+
+## Supabase
+- The site uses the user's own Supabase project `ausdorumngxnyzhjodgw` (not Lovable Cloud) via `src/lib/supabase.ts`. Why: the course requires a Supabase dashboard URL.
+- Table `public.search_history` (schema in `docs/supabase-schema.sql`, applied by hand in the Supabase SQL editor) stores searches; the home page shows the top routes as 「熱門航線」. Supabase errors must never block flight results.
