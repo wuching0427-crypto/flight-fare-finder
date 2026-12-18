@@ -12,14 +12,20 @@ const STAGE = {
 
 export type EcpayConfig = typeof STAGE & { isProduction: boolean };
 
-/** Stage test merchant unless ECPAY_ENV=production (then MerchantID/HashKey/HashIV must be set). */
+/**
+ * The site owner's own ECPay merchant once ECPAY_MERCHANT_ID / ECPAY_HASH_KEY / ECPAY_HASH_IV
+ * are set in Vercel (set ECPAY_ENV=stage to force the public test merchant); otherwise the test merchant.
+ */
 export function ecpayConfig(env: Record<string, string | undefined> = process.env): EcpayConfig {
-  if (env["ECPAY_ENV"] === "production") {
-    const merchantId = env["ECPAY_MERCHANT_ID"];
-    const hashKey = env["ECPAY_HASH_KEY"];
-    const hashIv = env["ECPAY_HASH_IV"];
+  const merchantId = env["ECPAY_MERCHANT_ID"]?.trim();
+  const hashKey = env["ECPAY_HASH_KEY"]?.trim();
+  const hashIv = env["ECPAY_HASH_IV"]?.trim();
+  const any = Boolean(merchantId || hashKey || hashIv);
+  if (env["ECPAY_ENV"] !== "stage" && (any || env["ECPAY_ENV"] === "production")) {
     if (!merchantId || !hashKey || !hashIv) {
-      throw new Error("ECPAY_MERCHANT_ID / ECPAY_HASH_KEY / ECPAY_HASH_IV 尚未設定");
+      throw new Error(
+        "綠界設定不完整：ECPAY_MERCHANT_ID / ECPAY_HASH_KEY / ECPAY_HASH_IV 三個都要填",
+      );
     }
     return {
       merchantId,

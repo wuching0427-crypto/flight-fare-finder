@@ -41,6 +41,18 @@ describe("ECPay CheckMacValue", () => {
     expect(verifyCheckMac({ ...fields, RtnCode: "0" }, cfg)).toBe(false);
   });
 
+  it("switches to the owner's merchant when its keys are set", () => {
+    const own = ecpayConfig({
+      ECPAY_MERCHANT_ID: "1234567",
+      ECPAY_HASH_KEY: "k",
+      ECPAY_HASH_IV: "v",
+    });
+    expect(own.isProduction).toBe(true);
+    expect(own.checkoutUrl).toBe("https://payment.ecpay.com.tw/Cashier/AioCheckOut/V5");
+    expect(() => ecpayConfig({ ECPAY_MERCHANT_ID: "1234567" })).toThrow();
+    expect(ecpayConfig({ ECPAY_ENV: "stage", ECPAY_MERCHANT_ID: "1" }).isProduction).toBe(false);
+  });
+
   it("formats trade numbers and dates the way ECPay requires", () => {
     const no = newMerchantTradeNo();
     expect(no).toMatch(/^[A-Z0-9]{1,20}$/);
