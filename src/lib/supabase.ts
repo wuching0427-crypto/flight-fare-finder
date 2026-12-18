@@ -1,13 +1,17 @@
 import { createClient } from "@supabase/supabase-js";
 
-// Supabase 專案：flight-fare-finder（https://supabase.com/dashboard/project/ausdorumngxnyzhjodgw）
-// publishable key 本來就是公開給瀏覽器用的，資料表靠 RLS 保護。
-// 部署時可用 VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY 覆蓋。
-const SUPABASE_URL =
-  import.meta.env["VITE_SUPABASE_URL"] || "https://ausdorumngxnyzhjodgw.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY =
-  import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || "sb_publishable_IZi0p3M3oK2uTPF83sD2qQ_2MQP4pZZ";
+// Supabase is AUTH ONLY in this project (sign up / sign in / sign out via auth.users).
+// No app data lives here — subscriptions go to DynamoDB on AWS from M1 on.
+// Only the browser-safe publishable key belongs in the front-end; never the service-role key.
+const url = import.meta.env["VITE_SUPABASE_URL"];
+const publishableKey = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: false, autoRefreshToken: false },
+if (!url || !publishableKey) {
+  throw new Error(
+    "Missing VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY. Set them in .env (local) and in Vercel → Settings → Environment Variables.",
+  );
+}
+
+export const supabase = createClient(url, publishableKey, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });

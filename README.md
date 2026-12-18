@@ -1,24 +1,24 @@
-# 做一個 機票價格查詢 網站 Flight Fare Finder 介面全部用繁體中文 首頁有搜尋表單 出發地 目的地 台北 東京 大阪 首爾 香港 曼谷 新加坡等城市下拉選單 出發日期 人數...
+# Flight Price Notifier（機票降價通知）
 
-做一個「機票價格查詢」網站（Flight Fare Finder），介面全部用繁體中文。首頁有搜尋表單：出發地、目的地（台北、東京、大阪、首爾、香港、曼谷、新加坡等城市下拉選單）、出發日期、人數。按搜尋後列出航班結果卡片：航空公司、起飛/抵達時間、飛行時間、轉機次數、票價（新台幣），可依價格或時間排序。先用前端的假資料就好，暫時不要啟用任何後端或資料庫（不要開 Lovable Cloud），之後我會自己連接 Supabase。風格乾淨現代、天空藍色系、手機也好看。
+設定航線與目標價，機票降價就通知你。Set a route and a target price — we email you when the fare drops.
 
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/21e1f159-4c1d-49c5-ac8e-ae6e6ff65f51).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- `/` landing page · `/signin` · `/signup` · `/app` (signed-in dashboard shell)
+- Vite + React SPA, deployed on Vercel: https://flight-fare-finder-one.vercel.app/
+- Auth: the project's own Supabase (`auth.users` only)
+- Built with [Lovable](https://lovable.dev/projects/21e1f159-4c1d-49c5-ac8e-ae6e6ff65f51)
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+npm install
+npm run dev      # http://localhost:8080
+npm run build    # static SPA in dist/
+npm test
+```
+
+Environment variables (`.env`, and Vercel → Settings → Environment Variables):
+
+```
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```

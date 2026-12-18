@@ -29,10 +29,8 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-## Flight data
-- Flight results come from the pure functions in `src/lib/flights.ts` (deterministic mock data); swap `searchFlights` for a real data source later, keeping the `Flight` shape. Why: UI stays unchanged when a backend is connected.
-- Search inputs and sort order live in the `/` route's URL search params, not component state. Why: results are shareable and survive reloads.
-
-## Supabase
-- The site uses the user's own Supabase project `ausdorumngxnyzhjodgw` (not Lovable Cloud) via `src/lib/supabase.ts`. Why: the course requires a Supabase dashboard URL.
-- Table `public.search_history` (schema in `docs/supabase-schema.sql`, applied by hand in the Supabase SQL editor) stores searches; the home page shows the top routes as 「熱門航線」. Supabase errors must never block flight results.
+## Architecture (Flight Price Notifier course)
+- Plain **Vite + React SPA** with React Router (`/`, `/signin`, `/signup`, `/app`). `vite build` → `dist/`; `vercel.json` rewrites every path to `index.html` so deep links like `/app` don't 404. Why: the TanStack Start/SSR template builds green on Vercel but 404s on routes.
+- **Supabase is AUTH ONLY** (project `ausdorumngxnyzhjodgw`): only `auth.users`, no custom tables/RPCs/`supabase.from()`. App data lives in DynamoDB on AWS from M1. Why: one source of truth; course rule.
+- The Supabase client reads `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` (in `.env`, and in Vercel env vars). Only the publishable key may ship to the browser, never the service-role key.
+- Component files are PascalCase (`AuthForm.tsx`); course skills live in `.claude/skills/`.
