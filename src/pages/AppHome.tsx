@@ -63,7 +63,7 @@ export default function AppHome() {
     const payment = params.get("payment");
     if (!payment) return;
     if (payment === "success") {
-      setNotice("付款成功！你已升級為 Pro 會員，綠界之後會每月自動扣款 NT$ 99。");
+      setNotice("付款成功！你已升級為 Pro 會員，綠界之後會每月自動扣款 NT$ 299。");
     } else if (payment === "failed") {
       setError("付款沒有完成，你可以再試一次。");
     } else {

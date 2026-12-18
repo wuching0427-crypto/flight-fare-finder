@@ -68,7 +68,7 @@ export function ProCard({
           </span>
           <div>
             <p className="text-lg font-bold">
-              升級 Pro{" "}<span className="text-primary">NT$ 99</span>
+              升級 Pro{" "}<span className="text-primary">NT$ 299</span>
               <span className="text-sm font-medium text-muted-foreground"> / 月</span>
             </p>
             <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">

@@ -87,7 +87,7 @@ export function newMerchantTradeNo(now: number = Date.now()): string {
 }
 
 export const PRO_PLAN = {
-  amount: 99,
+  amount: 299,
   itemName: "Flight Price Notifier Pro 月訂閱",
   tradeDesc: "機票降價通知 Pro 方案（每月）",
   periodType: "M",
