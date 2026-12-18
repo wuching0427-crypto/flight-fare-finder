@@ -5,6 +5,7 @@ import { AuthForm } from "@/components/AuthForm";
 import { RequireAuth } from "@/components/RequireAuth";
 import Landing from "@/pages/Landing";
 import AppHome from "@/pages/AppHome";
+import DevPreview from "@/pages/DevPreview";
 
 function NotFound() {
   return (
@@ -34,6 +35,7 @@ export default function App() {
               </RequireAuth>
             }
           />
+          {import.meta.env.DEV && <Route path="/dev/app" element={<DevPreview />} />}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
